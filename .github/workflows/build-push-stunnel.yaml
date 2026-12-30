@@ -113,8 +113,10 @@ jobs:
           push: true             # Push the built image to registries
           tags: ${{ steps.metadata.outputs.tags }}  # Use tags from metadata step
           platforms: linux/amd64 # Build for amd64 architecture
-          cache-from: type=gha   # Use GitHub Actions cache for faster builds
-          cache-to: type=gha,mode=max  # Store cache for future builds
+          # The weekly run exists to pick up package fixes. A cached layer would
+          # publish the old packages again.
+          no-cache: true
+          pull: true
 
       # Make sure the image is available locally for scanning
       - name: Pull image for scanning
