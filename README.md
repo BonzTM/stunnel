@@ -22,6 +22,12 @@ client = ${CLIENT:-no}
 [${SERVICE}]
 accept = ${ACCEPT}
 connect = ${CONNECT}
+
+# Only when CLIENT=yes and VERIFY is not "no"
+verifyChain = yes
+CAfile = ${CA_FILE:-/etc/ssl/certs/ca-certificates.crt}
+checkHost = <CHECK_HOST, or the host in CONNECT>
+sni = <CHECK_HOST, or the host in CONNECT>
 ```
 *stunnel.pem self-signed and generated at boot*
 
@@ -32,7 +38,15 @@ connect = ${CONNECT}
 - SERVICE: <any_name>
 - ACCEPT: 0.0.0.0:<port>
 - CONNECT: <url:port>
+- VERIFY: yes            # optional; "no" accepts any server certificate
+- CHECK_HOST: <hostname> # optional; defaults to the host in CONNECT
+- CA_FILE: <path>        # optional; defaults to the system CA bundle
 ```
+
+In client mode the container checks the server certificate against the system
+CA bundle and the host name in `CONNECT`. A connection to a server with an
+invalid, expired or mismatched certificate fails. Set `VERIFY=no` only for a
+server with a self-signed certificate, or mount its CA and set `CA_FILE`.
 
 ## Examples
 
